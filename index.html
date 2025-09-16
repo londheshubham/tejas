@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Three.js Human Dummy</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #1a1a1a;
+      }
+      canvas {
+        display: block;
+      }
+      .controls {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      button {
+        padding: 8px;
+        border: none;
+        border-radius: 6px;
+        background: #6a5acd;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:hover {
+        background: #483d8b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <button onclick="moveArm('left', 0.1)">Left Arm Up</button>
+      <button onclick="moveArm('left', -0.1)">Left Arm Down</button>
+      <button onclick="moveArm('right', 0.1)">Right Arm Up</button>
+      <button onclick="moveArm('right', -0.1)">Right Arm Down</button>
+      <button onclick="moveLeg('left', 0.1)">Left Leg Forward</button>
+      <button onclick="moveLeg('left', -0.1)">Left Leg Back</button>
+      <button onclick="moveLeg('right', 0.1)">Right Leg Forward</button>
+      <button onclick="moveLeg('right', -0.1)">Right Leg Back</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+    <script>
+      let scene, camera, renderer;
+      let torso, head, leftArm, rightArm, leftLeg, rightLeg;
+
+      init();
+      animate();
+
+      function init() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x2c2c54);
+
+        // Camera moved back and lowered slightly
+        camera = new THREE.PerspectiveCamera(
+          45,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          1000
+        );
+        camera.position.z = 15;
+        camera.position.y = 2; // lower so full body is visible
+
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        const light = new THREE.DirectionalLight(0xffffff, 1);
+        light.position.set(5, 10, 5).normalize();
+        scene.add(light);
+
+        const material = new THREE.MeshStandardMaterial({
+          color: 0x9b59b6,
+          roughness: 0.5,
+          metalness: 0.1,
+        });
+
+        // Torso (shifted up so whole figure is centered)
+        torso = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3, 1), material);
+        torso.position.y = 0; // keep root at center
+        scene.add(torso);
+
+        // Head
+        head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 32, 32), material);
+        head.position.y = 2.2;
+        torso.add(head);
+
+        // Arms
+        leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2, 0.5), material);
+        leftArm.position.set(-1.2, 0.5, 0);
+        torso.add(leftArm);
+
+        rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2, 0.5), material);
+        rightArm.position.set(1.2, 0.5, 0);
+        torso.add(rightArm);
+
+        // Legs (adjusted to sit lower)
+        leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2, 0.6), material);
+        leftLeg.position.set(-0.5, -2.5, 0);
+        torso.add(leftLeg);
+
+        rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2, 0.6), material);
+        rightLeg.position.set(0.5, -2.5, 0);
+        torso.add(rightLeg);
+
+        window.addEventListener("resize", onWindowResize);
+      }
+      function moveArm(side, delta) {
+        if (side === "left") leftArm.rotation.x += delta;
+        else rightArm.rotation.x += delta;
+      }
+
+      function moveLeg(side, delta) {
+        if (side === "left") leftLeg.rotation.x += delta;
+        else rightLeg.rotation.x += delta;
+      }
+
+      function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+      }
+    </script>
+  </body>
+</html>
